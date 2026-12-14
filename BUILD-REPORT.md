@@ -3,7 +3,8 @@
 Item: Fastest Top-10 Word Frequency Sprint in Node
 (`u-bryanphan-fastest-top-10-word-frequency-sprint-in-b36d0636`),
 deadline 18 Dec 2026 09:00 WIB. Free entry, $2 pot across top 3.
-Built 14 Dec 2026. Local commit only; not pushed, not submitted.
+Built 14 Dec 2026; independently verified, pushed, and submitted the
+same day after Fattah's go-ahead.
 
 ## What was built
 
@@ -90,6 +91,34 @@ this synthetic ordering.
 Wall-clock minima in the same runs were 274-551 ms for the final program
 including Node startup under load, inside the 1.5 s per-test cap; on the
 grader the reference's slower run was 0.32-0.49 s per the kit rules.
+
+## Independent verification (14 Dec 2026, finisher)
+
+A second worker re-verified the committed entry with its own Python
+oracle (regex word extraction, `Counter`, full sort by count descending
+then word ascending), running both `main.ts` and `main.mjs` as
+subprocesses with scratch input/output directories:
+
+- All 4 kit examples byte-match the kit reference outputs on both
+  entries, and the oracle agrees with the kit references.
+- 96 further cases pass on both entries (200 runs total, 0 failures):
+  empty and whitespace-only input, `constructor`, prefix ties, an
+  11-letter word tied with its 12-letter extensions, 2,999-letter
+  shared-prefix words, counts of 131,074 / 65,537 / 65,536 / 65,535,
+  mixed CR/LF/tab separators, a 30-way tie at the cutoff, all 702
+  one/two-letter words, long-word-path triggers, a short head with a
+  long tail and the reverse, and 80 randomized fuzz cases (vocab
+  3-3,000, word length up to 80, random separators).
+- No defect was found, so the code was left unchanged.
+- Wall-clock benchmark on the same contended VM, Node startup
+  included, against the 1.5 s per-test cap: kit practice test
+  (1.37 MB) min 0.356 s / median 0.419 s; synthetic distinct-heavy
+  (88k distinct, 0.77 MB) min 0.316 s; tie-heavy (38.4k distinct
+  words each 3 times, descending first occurrences, 0.98 MB)
+  min 0.506 s / median 0.778 s; long-word (4.94 MB, families sharing
+  2,999-letter prefixes) min 0.530 s; short-word (430k tokens,
+  7 distinct, 1.29 MB) min 0.425 s. Every case sits well inside
+  the cap even under parallel load.
 
 ## Files
 
